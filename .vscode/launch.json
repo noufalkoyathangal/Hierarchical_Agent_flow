@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Coder-Buddy Pipeline",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "console": "integratedTerminal",
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      },
+      "args": ["--recursion-limit", "100"],
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false,
+      "stopOnEntry": false
+    },
+    {
+      "name": "Debug planner_agent",
+      "type": "python",
+      "request": "launch",
+      "module": "agent.graph",
+      "args": [],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false,
+      "stopOnEntry": false
+    }
+  ]
+}

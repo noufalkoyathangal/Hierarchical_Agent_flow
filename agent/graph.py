@@ -72,20 +72,52 @@ def coder_agent(state: dict) -> dict:
     coder_state.current_step_idx += 1
     return {"coder_state": coder_state}
 
+def reviewer_agent(state: dict) -> dict:
+
+    # Gather files and contents
+    try:
+         # Extract the TaskPlan, then its embedded Plan
+        task_plan = state.get("task_plan") or state["coder_state"].task_plan
+        plan = task_plan.plan
+
+        # Now pull files from the Plan
+        files = plan.files  
+        listing = "\n".join(f.path for f in files)
+        contents = "\n\n".join(
+            f"### {f.path}\n{read_file.run(f.path)}" for f in files
+        )
+
+        # Invoke LLM with structured output
+        response = llm.with_structured_output(ReviewReport).invoke(
+            reviewer_prompt(listing, contents)
+        )
+        if response is None:
+            raise ValueError("Reviewer did not return valid output.")
+        return {"review_report": response}
+    except Exception as e:
+        print(f"Error during review: {e}")
+        return {"review_report": ReviewReport(issues=["Review failed due to an error."])}
+
+
 
 graph = StateGraph(dict)
 
 graph.add_node("planner", planner_agent)
 graph.add_node("architect", architect_agent)
 graph.add_node("coder", coder_agent)
+graph.add_node("reviewer", reviewer_agent)
 
 graph.add_edge("planner", "architect")
 graph.add_edge("architect", "coder")
-graph.add_conditional_edges(
-    "coder",
-    lambda s: "END" if s.get("status") == "DONE" else "coder",
-    {"END": END, "coder": "coder"}
-)
+
+# Add the reviewer node and chain coder → reviewer → END
+graph.add_edge("coder", "reviewer")
+graph.add_edge("reviewer", END)
+# graph.add_conditional_edges(
+#     "coder",
+#     lambda s: "END" if s.get("status") == "DONE" else "coder",
+#     {"END": END, "coder": "coder"}
+# )
 
 graph.set_entry_point("planner")
 agent = graph.compile()

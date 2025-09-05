@@ -41,3 +41,14 @@ Always:
 - When a module is imported from another file, ensure it exists and is implemented as described.
     """
     return CODER_SYSTEM_PROMPT
+def reviewer_prompt(files_listing: str, files_content: str) -> str:
+    REVIEWER_PROMPT = f"""
+    You are a code reviewer agent. Given the generated project files and their contents,
+    identify style issues, potential bugs, or missing documentation. Output a JSON
+    conforming to the ReviewReport schema.
+    Files:
+    {files_listing}
+    Contents:
+    {files_content}
+    """
+    return REVIEWER_PROMPT
